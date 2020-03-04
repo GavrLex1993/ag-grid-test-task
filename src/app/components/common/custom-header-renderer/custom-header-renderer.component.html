@@ -1,0 +1,8 @@
+<div>
+    <span *ngIf="params.showCheckbox" #menuButton
+        class="ag-icon ag-icon-checkbox-{{isAllRowsSelected ? 'checked' :'unchecked'}}"
+        (click)="onCheckboxClicked($event)">
+    </span>
+    <div class="customHeaderLabel">{{params.displayName}}
+    </div>
+</div>

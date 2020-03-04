@@ -1,0 +1,9 @@
+<mat-toolbar>
+    <mat-slide-toggle color="primary" class="toolbar-toogle" (change)="onToggleChange($event)"
+        [checked]="selectionMode">
+        Selection mode
+    </mat-slide-toggle>
+    <span class="toolbar-spacer"></span>
+    <div *ngIf="selectionMode && selectedRowsCount" class="toolbar-item">Selected rows: {{selectedRowsCount}}</div>
+    <div class="toolbar-item">Total rows: {{rowsCount}}</div>
+</mat-toolbar>

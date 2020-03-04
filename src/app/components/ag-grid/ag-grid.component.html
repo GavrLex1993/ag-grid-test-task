@@ -1,0 +1,10 @@
+<ag-grid-toolbar [rowsCount]="rowsCount" [selectedRowsCount]="selectedRowsCount" [selectionMode]="selectionMode"
+    (toggleCheckColumn)="toggleSelectionMode($event)">
+</ag-grid-toolbar>
+
+<ag-grid-angular style="width: 100%; height: 800px;" class="ag-theme-balham"
+    [rowSelection]="selectionMode ? 'multiple' : 'single'" [rowData]="rowData | async" [columnDefs]="columnDefs"
+    [getContextMenuItems]="getContextMenuItems" [modules]="modules" [getRowHeight]="getRowHeight"
+    (gridReady)="onGridReady($event)" (selectionChanged)="onSelectionChanged()">
+</ag-grid-angular>
+<!-- [getRowHeight]="getRowHeight" -->
