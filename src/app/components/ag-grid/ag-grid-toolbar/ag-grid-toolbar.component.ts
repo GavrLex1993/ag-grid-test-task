@@ -9,9 +9,9 @@ import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 })
 export class AgGridToolbarComponent implements OnInit {
 
-  @Input() rowsCount;
-  @Input() selectedRowsCount;
-  @Input() selectionMode;
+  @Input() rowsCount: number;
+  @Input() selectedRowsCount: number;
+  @Input() selectionMode: boolean;
   @Output() toggleCheckColumn = new EventEmitter<boolean>();
 
   constructor() { }

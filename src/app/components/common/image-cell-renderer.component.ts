@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
+import { ICellRendererParams } from 'ag-grid-community';
 
 @Component({
     selector: 'app-image-renderer-cell',
@@ -7,8 +8,8 @@ import { ICellRendererAngularComp } from 'ag-grid-angular';
 })
 
 export class ImageCellRendererComponent implements ICellRendererAngularComp {
-    params: any;
-    agInit(params: any) {
+    params: ICellRendererParams;
+    agInit(params: ICellRendererParams) {
         this.params = params;
     }
 

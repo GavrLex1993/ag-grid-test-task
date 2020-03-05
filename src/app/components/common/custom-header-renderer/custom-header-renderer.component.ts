@@ -1,27 +1,26 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component } from '@angular/core';
 import { IHeaderParams } from 'ag-grid-community';
 import { IHeaderAngularComp } from 'ag-grid-angular';
 
-interface CustomHeaderParams extends IHeaderParams {
+export interface ICustomHeaderParams extends IHeaderParams {
   showCheckbox: boolean;
 }
 
 @Component({
   selector: 'app-custom-header-renderer',
-  templateUrl: './custom-header-renderer.component.html',
-  styleUrls: ['./custom-header-renderer.component.scss']
+  templateUrl: './custom-header-renderer.component.html'
 })
 export class CustomHeaderRendererComponent implements IHeaderAngularComp {
-  params: CustomHeaderParams;
+  params: ICustomHeaderParams;
   get isAllRowsSelected() {
-    return this.params.api.getSelectedRows().length === this.params.api.getDisplayedRowCount();
+    return this.params.api.getDisplayedRowCount() === this.params.api.getSelectedRows().length;
   }
 
-  agInit(params): void {
+  agInit(params: ICustomHeaderParams): void {
     this.params = params;
   }
 
-  onCheckboxClicked(event) {
+  onCheckboxClicked() {
     if (this.isAllRowsSelected) {
       this.params.api.deselectAll();
     } else {

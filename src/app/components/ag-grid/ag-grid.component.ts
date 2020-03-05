@@ -1,22 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import moment, { Moment } from 'moment';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EndpointFactoryService } from 'src/app/services/endpoint-factory.service';
 import { YoutubeSearchList } from 'src/app/models/youtube-search-list.model';
 import { VideoRowData } from 'src/app/models/video-row-data.model';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { ImageCellRendererComponent } from '../common/image-cell-renderer.component';
 import { LinkCellRendererComponent } from '../common/link-cell-renderer.component';
 import { CustomHeaderRendererComponent } from '../common/custom-header-renderer/custom-header-renderer.component';
-import { AllModules, Module } from '@ag-grid-enterprise/all-modules';
+import {
+  AllModules, Module, GridApi, ColDef, GridReadyEvent,
+  ColumnApi, GetContextMenuItemsParams, MenuItemDef, ValueFormatterParams
+} from '@ag-grid-enterprise/all-modules';
+import { environment } from '../../../environments/environment';
+import { format } from '../../helpers/date-time.helper';
 
 /* tslint:disable:component-selector */
 
 @Component({
   selector: 'ag-grid',
-  templateUrl: './ag-grid.component.html',
-  styleUrls: ['./ag-grid.component.scss']
+  templateUrl: './ag-grid.component.html'
 })
-export class AgGridComponent implements OnInit {
+export class AgGridComponent implements OnInit, OnDestroy {
 
   public rowsCount = 0;
   public selectedRowsCount = 0;
@@ -24,7 +27,7 @@ export class AgGridComponent implements OnInit {
   public rowData = new BehaviorSubject<VideoRowData[]>([]);
   public modules: Module[] = AllModules;
 
-  public columnDefs = [
+  public columnDefs: ColDef[] = [
     {
       headerName: '',
       field: 'checkBoxes',
@@ -41,7 +44,6 @@ export class AgGridComponent implements OnInit {
       headerName: '',
       field: 'thumbnails',
       cellRendererFramework: ImageCellRendererComponent,
-      cellStyle: { 'white-space': 'normal' },
       suppressMenu: true,
       autoHeight: true,
       width: 150,
@@ -81,20 +83,15 @@ export class AgGridComponent implements OnInit {
     }
   ];
 
-  public rendererComponents = {
-    thumbnailRenderer: ImageCellRendererComponent,
-    titleRendered: LinkCellRendererComponent,
-    agColumnHeader: CustomHeaderRendererComponent
-  };
-
-  private api;
-  private columnApi;
+  private api: GridApi;
+  private columnApi: ColumnApi;
+  private loadDataSubscription: Subscription;
 
   constructor(private endpointFactoryService: EndpointFactoryService) { }
 
   ngOnInit(): void {
     const rows: VideoRowData[] = [];
-    this.endpointFactoryService.getLoadData().subscribe((result: YoutubeSearchList) => {
+    this.loadDataSubscription = this.endpointFactoryService.getLoadData().subscribe((result: YoutubeSearchList) => {
       result.items.forEach(element => {
         rows.push({
           id: element.id.videoId,
@@ -110,22 +107,22 @@ export class AgGridComponent implements OnInit {
     });
   }
 
-  onGridReady(params) {
+  ngOnDestroy(): void {
+    this.loadDataSubscription.unsubscribe();
+  }
+
+  onGridReady(params: GridReadyEvent) {
     this.api = params.api;
     this.columnApi = params.columnApi;
     params.api.sizeColumnsToFit();
-
-    // setTimeout(() => {
-    //   params.api.resetRowHeights();
-    // }, 1000);
   }
 
   onSelectionChanged() {
     this.selectedRowsCount = this.api.getSelectedRows().length;
   }
 
-  getContextMenuItems(params) {
-    if (params.column.colId !== 'title') {
+  getContextMenuItems(params: GetContextMenuItemsParams): (string | MenuItemDef)[] {
+    if (params.column.getColId() !== 'title') {
       return [];
     }
     const result = [
@@ -137,7 +134,7 @@ export class AgGridComponent implements OnInit {
         name: 'Open in new tab',
         icon: '<img style="width: 16px; vertical-align: middle;" src="assets/images/icons8-external-link-24.png"/>',
         action: () => {
-          const link = 'https://www.youtube.com/watch?v=' + params.node.data.id;
+          const link = environment.videoUrl + params.node.data.id;
           window.open(link);
         }
       }
@@ -145,13 +142,12 @@ export class AgGridComponent implements OnInit {
     return result;
   }
 
-  getRowHeight(params: any) {
+  getRowHeight(params: any): number {
     return params.data.thumbnailsHeight;
   }
 
-  dateFormatter(params) {
-    const date: Moment = moment(params.value);
-    return date.isValid ? date.format('lll') : '';
+  dateFormatter(params: ValueFormatterParams): string {
+    return format(params.value, 'lll');
   }
 
   toggleSelectionMode(checked: boolean) {
