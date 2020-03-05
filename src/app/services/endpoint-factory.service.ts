@@ -2,8 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { YoutubeSearchList } from '../models/youtube-search-list.model';
-import { of } from 'rxjs';
-import content from '../../assets/api.json';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -15,7 +13,6 @@ export class EndpointFactoryService {
   constructor(private http: HttpClient) { }
 
   getLoadData(): Observable<YoutubeSearchList> {
-    // return this.http.get<YoutubeSearchList>(this.loadDataUrl);
-    return of<YoutubeSearchList>(content);
+    return this.http.get<YoutubeSearchList>(this.loadDataUrl);
   }
 }

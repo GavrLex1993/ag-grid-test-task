@@ -26,6 +26,8 @@ export class AgGridComponent implements OnInit, OnDestroy {
   public selectionMode = false;
   public rowData = new BehaviorSubject<VideoRowData[]>([]);
   public modules: Module[] = AllModules;
+  public api: GridApi;
+  public columnApi: ColumnApi;
 
   public columnDefs: ColDef[] = [
     {
@@ -83,8 +85,6 @@ export class AgGridComponent implements OnInit, OnDestroy {
     }
   ];
 
-  private api: GridApi;
-  private columnApi: ColumnApi;
   private loadDataSubscription: Subscription;
 
   constructor(private endpointFactoryService: EndpointFactoryService) { }
@@ -142,11 +142,11 @@ export class AgGridComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  getRowHeight(params: any): number {
+  getRowHeight(params): number {
     return params.data.thumbnailsHeight;
   }
 
-  dateFormatter(params: ValueFormatterParams): string {
+  dateFormatter(params): string {
     return format(params.value, 'lll');
   }
 
